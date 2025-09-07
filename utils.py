@@ -7,12 +7,13 @@ from phonenumbers import (
 )
 
 
-def normalize_row(row: dict) -> dict:
+def normalize_row(row: dict) -> dict | None:
     phone = row["phone"]
     dob = row["dob"]
-
-    row.update(phone=normalize_phone(phone), dob=normalize_date(dob))
-    return row
+    normalized_phone, normalized_dob = normalize_phone(phone), normalize_date(dob)
+    if normalized_phone and normalized_dob:
+        return row.update(phone=normalized_phone, dob=normalized_dob)
+    return None
 
 
 def normalize_phone(number: str) -> str | None:

@@ -6,8 +6,12 @@ from utils import normalize_row
 
 def main(file_name: str = "sample.csv"):
     rows = read_csv(file_name)
+    skipped = 0
     for row in rows:
         row = normalize_row(row)
+        if not row:
+            skipped += 1
+            continue
         write_csv("output.csv", row)
 
 
