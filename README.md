@@ -28,3 +28,15 @@ Skipped by phone: 4
 Skipped by date: 2
 Valid: 44
 ```
+
+## Docker:
+```bash
+docker build -t csv-normalizer .
+docker run --rm csv-normalizer
+---
+Rows processed: 50
+Skipped total: 6
+Skipped by phone: 4
+Skipped by date: 2
+Valid: 44
+```
