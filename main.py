@@ -1,34 +1,47 @@
-import csv
-from typing import Generator
+from services.utils import normalize_row, print_summary, read_csv, write_row_csv
 
-from utils import normalize_row
+import click
 
 
-def main(file_name: str = "sample.csv"):
+@click.command()
+@click.option("--file-name", "-f", default="sample.csv", help="Input CSV file name")
+@click.option("--output-file", "-o", default="output.csv", help="Output CSV file name")
+@click.option("--summary/--no-summary", default=True, help="Show processing summary")
+def cli(file_name, output_file, summary):
+    main(
+        file_name=file_name,
+        output_file=output_file,
+        summary=summary,
+    )
+
+
+def main(
+    file_name: str = "sample.csv",
+    output_file: str = "output.csv",
+    summary: bool = True,
+):
     rows = read_csv(file_name)
-    skipped = 0
+    skipped_phone = 0
+    skipped_date = 0
+    proceeded = 0
+
     for row in rows:
-        row = normalize_row(row)
-        if not row:
-            skipped += 1
+        phone, date = normalize_row(row)
+
+        if not phone:
+            skipped_phone += 1
+        if not date:
+            skipped_date += 1
+        if not all([phone, date]):
             continue
-        write_csv("output.csv", row)
 
+        row.update({"phone": phone, "dob": date})
+        write_row_csv(output_file, row)
+        proceeded += 1
 
-def read_csv(file_name: str) -> Generator[dict]:
-    with open(file_name, "r", newline="") as csv_file:
-        csv_reader = csv.DictReader(csv_file, delimiter=";")
-        for row in csv_reader:
-            yield row
-
-
-def write_csv(file_name: str, row: dict):
-    field_names = row.keys()
-    with open(file_name, "a", newline="") as csv_file:
-        csv_writer = csv.DictWriter(csv_file, field_names)
-        print(row)
-        csv_writer.writerow(row)
+    if summary:
+        print_summary(proceeded, skipped_phone, skipped_date)
 
 
 if __name__ == "__main__":
-    main()
+    cli()

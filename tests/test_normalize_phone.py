@@ -1,4 +1,4 @@
-from utils import normalize_phone
+from services.normalizing_phone import normalize_phone
 
 
 def test_phone_number_ae_without_plus():

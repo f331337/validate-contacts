@@ -7,15 +7,6 @@ from phonenumbers import (
 )
 
 
-def normalize_row(row: dict) -> dict | None:
-    phone = row["phone"]
-    dob = row["dob"]
-    normalized_phone, normalized_dob = normalize_phone(phone), normalize_date(dob)
-    if normalized_phone and normalized_dob:
-        return row.update(phone=normalized_phone, dob=normalized_dob)
-    return None
-
-
 def normalize_phone(number: str) -> str | None:
     if not number:
         return None
@@ -50,7 +41,3 @@ def clean_number(number: str) -> str:
         if ch.isdigit() or (ch == "+" and i == 0):
             cleaned.append(ch)
     return "".join(cleaned)
-
-
-def normalize_date(date: str) -> str:
-    return date
