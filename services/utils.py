@@ -12,11 +12,12 @@ def normalize_row(row: dict) -> tuple[str | None, str | None]:
     return normalized_phone, normalized_dob
 
 
-def print_summary(proceeded: int, skipped_phone: int, skipped_date: int):
+def print_summary(proceeded: int, skipped_phone: int, skipped_date: int, valid: int):
     print(f"""Rows processed: {proceeded}
 Skipped total: {skipped_phone + skipped_date}
 Skipped by phone: {skipped_phone}
-Skipped by date: {skipped_date}""")
+Skipped by date: {skipped_date}
+Valid: {valid}""")
 
 
 def read_csv(file_name: str) -> Generator[dict]:
@@ -29,5 +30,12 @@ def read_csv(file_name: str) -> Generator[dict]:
 def write_row_csv(file_name: str, row: dict):
     field_names = row.keys()
     with open(file_name, "a", newline="") as csv_file:
-        csv_writer = csv.DictWriter(csv_file, field_names)
+        csv_writer = csv.DictWriter(csv_file, field_names, delimiter=";")
         csv_writer.writerow(row)
+
+
+def write_header(file_name, row):
+    field_names = row.keys()
+    with open(file_name, "a", newline="") as csv_file:
+        csv_writer = csv.DictWriter(csv_file, field_names, delimiter=";")
+        csv_writer.writeheader()

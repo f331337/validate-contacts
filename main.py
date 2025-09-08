@@ -1,4 +1,10 @@
-from services.utils import normalize_row, print_summary, read_csv, write_row_csv
+from services.utils import (
+    normalize_row,
+    print_summary,
+    read_csv,
+    write_header,
+    write_row_csv,
+)
 
 import click
 
@@ -23,9 +29,13 @@ def main(
     rows = read_csv(file_name)
     skipped_phone = 0
     skipped_date = 0
+    valid = 0
     proceeded = 0
 
-    for row in rows:
+    for index, row in enumerate(rows):
+        proceeded += 1
+        if index == 0:
+            write_header(output_file, row)
         phone, date = normalize_row(row)
 
         if not phone:
@@ -37,10 +47,10 @@ def main(
 
         row.update({"phone": phone, "dob": date})
         write_row_csv(output_file, row)
-        proceeded += 1
+        valid += 1
 
     if summary:
-        print_summary(proceeded, skipped_phone, skipped_date)
+        print_summary(proceeded, skipped_phone, skipped_date, valid)
 
 
 if __name__ == "__main__":
